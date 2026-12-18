@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b0f">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://v3-cinemeta.strem.io https://cinemeta-catalogs.strem.io https://cinemeta-live.strem.io; img-src https://images.metahub.space https://live.metahub.space data:; frame-src https://vidsrc.sh https://cinesrc.st; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Watch — Movies &amp; TV Shows</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23bbfc41' d='M3 1 31 16 3 31V21l10-5L3 11Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://images.metahub.space">
+  <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt0816692/img">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
+  <link rel="stylesheet" href="watch.css">
+  <script src="watch.js" defer></script>
+</head>
+<body>
+  <header>
+    <button class="brand" data-nav="home" aria-label="Watch home">
+      <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 3.5Q3 1 5.5 2.4L35 18.1Q38.4 20 35 21.9L5.5 37.6Q3 39 3 36.5V27l13-7L3 13Z"/><path d="M3 17.5v5l5-2.5Z"/></svg>WATCH
+    </button>
+    <nav aria-label="Browse">
+      <button data-nav="home" aria-current="page">Home</button>
+      <button data-nav="movie">Movies</button>
+      <button data-nav="series">TV Shows</button>
+      <button data-nav="saved">My List</button>
+    </nav>
+    <div class="tools">
+      <label class="search">
+        <span data-icon="search"></span>
+        <input type="search" id="query" placeholder="Search movies &amp; TV shows" aria-label="Search movies and TV shows by name or IMDb ID" maxlength="120" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <button class="history" aria-label="Watch history" title="Watch history" data-nav="history" data-icon="history"></button>
+    </div>
+  </header>
+  <main>
+    <section id="feature" aria-label="Featured titles">
+      <div id="backdrop"></div>
+      <div id="intro" aria-live="polite"></div>
+      <div id="slides"></div>
+    </section>
+    <div id="catalog"></div>
+  </main>
+  <noscript>Enable JavaScript to browse titles and use the player.</noscript>
+  <dialog aria-labelledby="playing">
+    <div class="player-head">
+      <div><h2 id="playing"></h2><div id="info"></div></div>
+      <button id="keep" class="round"></button>
+      <button class="round" id="close" aria-label="Close player" data-icon="close" autofocus></button>
+    </div>
+    <div id="screen"></div>
+    <div class="controls">
+      <div id="episodes"></div>
+      <label class="source">Player <select id="provider"><option value="cinesrc.st">CineSrc</option><option value="vidsrc.sh">VidSrc</option></select></label>
+      <button id="reload" aria-label="Reload player" title="Reload player" class="round" data-icon="reload"></button>
+    </div>
+    <p id="protection"><span data-icon="shield"></span><span id="message"></span></p>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>
