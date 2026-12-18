@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "Lime Lizard Watch",
+  "featured": ["sintel", "tears-of-steel", "big-buck-bunny"],
+  "rows": [
+    {"title": "New on Watch", "items": ["sintel", "tears-of-steel", "big-buck-bunny"]},
+    {"title": "Animated", "items": ["big-buck-bunny", "sintel"]},
+    {"title": "Sci-Fi & Fantasy", "items": ["tears-of-steel", "sintel"]}
+  ],
+  "items": [
+    {
+      "id": "sintel",
+      "type": "movie",
+      "title": "Sintel",
+      "year": 2010,
+      "duration": 888,
+      "genres": ["Animation", "Fantasy", "Adventure"],
+      "description": "A lonely young woman rescues a wounded baby dragon and names him Scales. When he is taken from her, she sets out on a long, dangerous journey to find him.",
+      "credit": "Blender Foundation · durian.blender.org · CC BY 3.0",
+      "image": "images/sintel.jpg",
+      "backdrop": "images/sintel-wide.jpg",
+      "stream": {"url": "https://storage.googleapis.com/shaka-demo-assets/sintel-mp4-only/dash.mpd", "format": "dash"}
+    },
+    {
+      "id": "tears-of-steel",
+      "type": "movie",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "duration": 734,
+      "genres": ["Sci-Fi", "Action"],
+      "description": "In a future Amsterdam, a team of scientists and fighters tries to save the world from destructive robots by replaying a painful moment from the past.",
+      "credit": "Blender Foundation · mango.blender.org · CC BY 3.0",
+      "image": "images/tears-of-steel.jpg",
+      "backdrop": "images/tears-of-steel-wide.jpg",
+      "stream": {"url": "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd", "format": "dash"}
+    },
+    {
+      "id": "big-buck-bunny",
+      "type": "movie",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "duration": 596,
+      "genres": ["Animation", "Comedy"],
+      "description": "A gentle giant rabbit enjoys a quiet day in the meadow until three troublemaking rodents push him too far, and he plans some payback.",
+      "credit": "Blender Foundation · peach.blender.org · CC BY 3.0",
+      "image": "images/big-buck-bunny.jpg",
+      "backdrop": "images/big-buck-bunny-wide.jpg",
+      "stream": {"url": "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4", "format": "mp4"}
+    }
+  ]
+}

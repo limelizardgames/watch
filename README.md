@@ -21,3 +21,7 @@ Serve this directory with any static server. For local testing use `python3 -m h
 2. Select another season and episode. Confirm that the previous iframe is removed and that the new URL contains the selected numbers.
 3. Switch players and verify that neither frame grants popup or top navigation permissions. Closing the dialog should remove the iframe completely.
 4. Save a title, refresh and open My List. Reopen a series from Watch History and check the selected episode.
+
+## Roku
+
+The [`roku/`](roku/) folder holds the Lime Lizard Games Roku channel, whose Watch section streams the titles in [`roku/feed.json`](roku/feed.json). Roku can't open web pages or iframe players, so that feed lists direct HLS, DASH or MP4 streams instead of the web players above. See [`roku/README.md`](roku/README.md) to install the channel and add titles.
