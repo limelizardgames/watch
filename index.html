@@ -12,6 +12,7 @@
   <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt0816692/img">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
   <link rel="stylesheet" href="watch.css">
+  <script src="discovery.js" defer></script>
   <script src="watch.js" defer></script>
 </head>
 <body>
@@ -40,10 +41,48 @@
       <div id="intro" aria-live="polite"></div>
       <div id="slides"></div>
     </section>
+    <section id="discover" aria-label="Discover titles">
+      <div class="bar">
+        <div class="genres" role="group" aria-label="Genres"></div>
+        <div class="barActions">
+          <button class="pill" id="toggle" aria-controls="options" aria-expanded="false">
+            <span data-icon="tune"></span>Filters<span id="count"></span>
+          </button>
+          <button id="surprise" class="pill"><span data-icon="shuffle"></span>Surprise me</button>
+        </div>
+      </div>
+      <div id="options" hidden>
+        <div id="moreGenres" role="group" aria-label="Additional genres"></div>
+        <div class="fields">
+          <label>Type<select id="type"><option value="">All types</option><option value="movie">Movies</option><option value="series">TV Shows</option></select></label>
+          <label>Release year<select id="year"><option value="">Any year</option></select></label>
+          <label>IMDb rating<select id="rating"><option value="">Any rating</option><option value="9">9 and up</option><option value="8">8 and up</option><option value="7">7 and up</option><option value="6">6 and up</option><option value="5">5 and up</option></select></label>
+          <label>Runtime<select id="runtime"><option value="">Any length</option><option value="0-60">Under 1 hour</option><option value="60-90">1h to under 1h 30m</option><option value="90-120">1h 30m to under 2h</option><option value="120-150">2h to under 2h 30m</option><option value="150-0">2h 30m or more</option></select></label>
+        </div>
+        <p>Match any selected genre. TV runtime is per episode.</p>
+      </div>
+      <div id="applied"></div>
+    </section>
     <div id="catalog"></div>
+    <div id="announce" class="sr" role="status"></div>
   </main>
   <noscript>Enable JavaScript to browse titles and use the player.</noscript>
-  <dialog aria-labelledby="playing">
+  <dialog id="details" aria-labelledby="detailTitle">
+    <div class="still"><img alt=""><button class="round" aria-label="Close details" data-icon="close" autofocus></button></div>
+    <div class="detailCopy">
+      <div class="eyebrow" id="detailKind"></div>
+      <h2 id="detailTitle"></h2>
+      <div id="facts" class="meta"></div>
+      <p id="overview"></p>
+      <p id="cast"></p>
+      <div class="actions">
+        <button id="start" class="primary"><span data-icon="play"></span>Play Now</button>
+        <button id="addTitle" class="secondary"></button>
+        <button id="reroll" class="round" aria-label="Pick another" title="Pick another" data-icon="shuffle"></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="player" aria-labelledby="playing">
     <div class="player-head">
       <div><h2 id="playing"></h2><div id="info"></div></div>
       <button id="keep" class="round"></button>

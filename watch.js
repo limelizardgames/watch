@@ -2,6 +2,11 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));
 const paths = {
+  shuffle:'<path d="M3 6h2c5 0 9 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.4 0 4.1-2.1 5.4-4M14 9c1.6-2.2 3-3 5-3h2m-3-3 3 3-3 3"/>',
+  tune:'<path d="M3 6h3m5 0h10M3 18h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/>',
+  trend:'<path d="m2 17 7-7 4 4 9-9m-7 0h7v7"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  star:'<path fill="currentColor" stroke="none" d="m12 1 3.3 6.9 7.5 1-5.4 5.3 1.3 7.6-6.7-3.6-6.7 3.6 1.3-7.6L1.2 9l7.5-1.1Z"/>',
   play:'<path fill="currentColor" d="M6 4.3a1 1 0 0 1 1.5-.9l13 7.7a1 1 0 0 1 0 1.8l-13 7.7A1 1 0 0 1 6 19.7Z"/>',
   plus:'<path d="M12 4v16M4 12h16"/>',
   check:'<path d="m4 12 5 5L20 6"/>',
@@ -27,24 +32,35 @@ function add(item) {
   if (!valid(id) || !['movie','series'].includes(item.type) || !item.name) return null;
   const num=Number(item.moviedb_id);
   if(Number.isSafeInteger(num) && num>0) ids.set(id,num);
-  const data = {id, type:item.type, name:String(item.name),year:String(item.year || item.releaseInfo || '').slice(0,4)};
+  const data=titles.get(id)||{};
+  Object.assign(data,Discovery.normalize(item,data));
   titles.set(id,data);
   return data;
 }
 function unique(items) {
   return [...new Map(items.filter(Boolean).map(t=>[t.id,t])).values()];
 }
+// A small curated fallback keeps discovery usable while live feeds load.
 const picks = [
-  ['tt15239678','Dune: Part Two',2024],['tt11280740','Severance',2022,1],
-  ['tt1877830','The Batman',2022],['tt4574334','Stranger Things',2016,1],
-  ['tt15398776','Oppenheimer',2023],['tt3581920','The Last of Us',2023,1],
-  ['tt29623480','The Wild Robot',2024],['tt1856101','Blade Runner 2049',2017],
-  ['tt0903747','Breaking Bad',2008,1],['tt0133093','The Matrix',1999],
-  ['tt0468569','The Dark Knight',2008],['tt1745960','Top Gun: Maverick',2022],
-  ['tt0816692','Interstellar',2014],['tt1375666','Inception',2010],
-  ['tt0944947','Game of Thrones',2011,1],['tt2861424','Rick and Morty',2013,1],
-  ['tt2356777','True Detective',2014,1],['tt0386676','The Office',2005,1]
-].map(([id,name,year,tv])=>add({id,name,year,type:tv?'series':'movie'}));
+  ["tt15239678", "Dune: Part Two", 2024, "movie", ["Action", "Adventure", "Drama", "Sci-Fi"], 8.4, 167],
+  ["tt11280740", "Severance", 2022, "series", ["Drama", "Mystery", "Sci-Fi"], 8.6, 49],
+  ["tt1877830", "The Batman", 2022, "movie", ["Action", "Crime", "Mystery"], 7.8, 177],
+  ["tt4574334", "Stranger Things", 2016, "series", ["Drama", "Fantasy", "Horror", "Sci-Fi"], 8.6, 65],
+  ["tt15398776", "Oppenheimer", 2023, "movie", ["Biography", "Drama", "History"], 8.2, 181],
+  ["tt3581920", "The Last of Us", 2023, "series", ["Action", "Adventure", "Drama", "Thriller"], 8.4, 56],
+  ["tt29623480", "The Wild Robot", 2024, "movie", ["Animation", "Adventure", "Family"], 8.1, 102],
+  ["tt1856101", "Blade Runner 2049", 2017, "movie", ["Action", "Drama", "Mystery", "Sci-Fi"], 8.0, 164],
+  ["tt0903747", "Breaking Bad", 2008, "series", ["Crime", "Drama", "Thriller"], 9.5, 49],
+  ["tt0133093", "The Matrix", 1999, "movie", ["Action", "Sci-Fi"], 8.7, 136],
+  ["tt0468569", "The Dark Knight", 2008, "movie", ["Crime", "Thriller", "Action"], 9.1, 152],
+  ["tt1745960", "Top Gun: Maverick", 2022, "movie", ["Action", "Drama"], 8.2, 131],
+  ["tt0816692", "Interstellar", 2014, "movie", ["Adventure", "Sci-Fi", "Drama"], 8.7, 169],
+  ["tt1375666", "Inception", 2010, "movie", ["Adventure", "Sci-Fi", "Thriller"], 8.8, 148],
+  ["tt0944947", "Game of Thrones", 2011, "series", ["Drama", "Fantasy"], 9.2, 57],
+  ["tt2861424", "Rick and Morty", 2013, "series", ["Animation", "Adventure", "Comedy"], 9.0, 22],
+  ["tt2356777", "True Detective", 2014, "series", ["Crime", "Drama", "Mystery"], 8.8, 61],
+  ["tt0386676", "The Office", 2005, "series", ["Comedy"], 9.0, 22]
+].map(([id,name,year,type,genres,rating,minutes])=>add({id,name,year,type,genres,rating,minutes}));
 const featured = [
   ['tt0816692','8.7','2h 49m','Sci-Fi, Adventure','With Earth running out of food, a former pilot leaves his children behind to lead a mission through a wormhole in search of a new home for humanity.'],
   ['tt15239678','8.4','2h 47m','Sci-Fi, Action','Paul finds a home among the Fremen, but the fight to reclaim Arrakis could set in motion the future he fears most.'],
@@ -53,7 +69,7 @@ const featured = [
   ['tt4574334','8.6','5 Seasons','Sci-Fi, Horror','When a boy disappears in Hawkins, his friends meet a girl with strange powers and uncover a world beneath their own.']
 ];
 const read = key => {
-  try {return JSON.parse(localStorage.getItem('watch.v1.'+key)||'[]').filter(x=>add(x));}
+  try {return JSON.parse(localStorage.getItem('watch.v1.'+key)||'[]').filter(x=>x && add(x));}
   catch {return [];}
 };
 let toastTimer;
@@ -67,10 +83,10 @@ function store(key,value) {
   catch {notify('Storage unavailable. Changes will last for this visit.');}
 }
 let saved=read('list'), recent=read('history');
-let page='home', slide=0, filter='all', results=[], note='', query='', active=null;
+let page='home', slide=0, results=[], note='', query='', active=null;
 const feeds={movie:[],series:[]};
 const findSaved = id => saved.some(t=>t.id===id);
-const catalog=$('#catalog'), input=$('#query'), dialog=$('dialog');
+const catalog=$('#catalog'), input=$('#query'), dialog=$('#player');
 function refreshButtons() {
   $$('[data-save]').forEach(btn=>{
     const id=btn.dataset.save, inList=findSaved(id);
@@ -82,9 +98,16 @@ function refreshButtons() {
 }
 function save(id) {
   if (findSaved(id)) saved=saved.filter(t=>t.id!==id);
-  else saved.unshift(titles.get(id));
+  else {
+    const t=titles.get(id);
+    saved.unshift(t);
+    if(!t.genres.length) enrichTitle(t).then(()=>{
+      store('list',saved);
+      render();
+    });
+  }
   store('list',saved);
-  if (page==='saved') render();
+  if (page==='saved'||page==='home'||page==='related') render();
   else refreshButtons();
 }
 function arrows(action,title) {
@@ -96,59 +119,129 @@ function hero(n) {
   const style=slide===0?'space':'';
   $('#backdrop').innerHTML='<img class="'+style+'" fetchpriority="high" alt="" src="'+imageURL(id,true)+'">';
   $('#intro').innerHTML='<div class="eyebrow">Featured '+typeName(t.type)+'</div><h1 class="'+style+'">'+escapeHTML(t.name)+'</h1>'+
-    '<div class="meta"><span><b>IMDb</b>'+rating+'</span><i></i>'+escapeHTML(t.year)+'<i></i>'+duration+'<i></i>'+genres+'</div>'+
+    '<div class="meta"><span><b>IMDb</b>'+(t.rating?t.rating.toFixed(1):rating)+'</span><i></i>'+escapeHTML(t.year)+'<i></i>'+duration+'<i></i>'+genres+'</div>'+
     '<p>'+description+'</p><div class="actions"><button class="primary" data-play="'+id+'">'+icon('play')+'Play Now</button>'+
-    '<button class="secondary" data-save="'+id+'"></button></div>';
+    '<button class="secondary" data-save="'+id+'"></button><button class="round about" data-details="'+id+'" aria-label="Title details" title="Title details"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button></div>';
   if (!$('#slides').children.length) $('#slides').innerHTML='<div class="dots">'+featured.map(([key],i)=>'<button aria-label="Feature '+escapeHTML(titles.get(key).name)+'" data-slide="'+i+'"></button>').join('')+'</div>'+arrows('step','feature');
   $$('.dots button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===slide));
   refreshButtons();
 }
+const details=$('#details');
+const fields=['type','year','rating','runtime'];
+const selected=new Set();
+const mainGenres=['Action','Comedy','Drama','Sci-Fi','Horror','Thriller'];
+const otherGenres=['Adventure','Animation','Biography','Crime','Documentary','Family','Fantasy','History','Music','Musical','Mystery','Romance','Sport','War','Western'];
+const genreButton=g=>'<button class="pill" data-genre="'+escapeHTML(g)+'" aria-pressed="false">'+escapeHTML(g||'All genres')+'</button>';
+$('.genres').innerHTML=['',...mainGenres].map(genreButton).join('')+
+  '<button class="pill" id="allGenres" aria-expanded="false" aria-controls="options">More '+icon('down')+'</button>';
+$('#moreGenres').innerHTML=otherGenres.map(genreButton).join('');
+for(let year=new Date().getFullYear()+1;year>=1888;year--) $('#year').add(new Option(year,year));
+let visible=[], isPick=false, selectedDetail='', lastPick='', checking=0;
+const filterValues=()=>({...Object.fromEntries(fields.map(k=>[k,$('#'+k).value])),genres:[...selected]});
+const limits=f=>f.genres.length || fields.some(k=>f[k]);
+const runtimeLabel=t=>t.minutes?(t.minutes>=60?Math.floor(t.minutes/60)+'h ':'')+
+  (t.minutes%60?t.minutes%60+'m':'')+(t.type==='series'?' / episode':''):'';
+function toggleOptions(show) {
+  $('#options').hidden=!show;
+  for(const id of ['#toggle','#allGenres']) $(id).setAttribute('aria-expanded',show);
+}
+function resetFilters() {
+  selected.clear();
+  fields.forEach(k=>$('#'+k).value='');
+}
+function reflect(f) {
+  const count=fields.filter(k=>f[k]).length + selected.size;
+  $$('#discover [data-genre]').forEach(b=>b.setAttribute('aria-pressed',
+    b.dataset.genre?selected.has(b.dataset.genre):!selected.size));
+  $('#count').textContent=count?String(count):'';
+  $('#surprise').disabled=!visible.length;
+  if(details.open) $('#reroll').hidden=!isPick||!visible.some(t=>t.id!==selectedDetail);
+  $('#surprise').title=visible.length?'Choose one of '+visible.length+' titles':'No matching titles';
+  const labels=[...selected,...fields.filter(k=>f[k]).map(k=>$('#'+k).selectedOptions[0].text)];
+  $('#applied').innerHTML=count?'<span>'+escapeHTML(labels.join('  ·  '))+'</span><button class="link" data-clear>Clear filters</button>':'';
+}
 function tile(t) {
   const name=escapeHTML(t.name), info=[t.year,typeName(t.type)];
-  if (page==='history' && t.type==='series') info.push('S'+t.season+' E'+t.episode);
-  return '<article class="card"><button class="tile" data-play="'+t.id+'" aria-label="Play '+name+' · '+escapeHTML(info.join(' '))+'">'+
+  if(page==='history' && t.type==='series') info.push('S'+t.season+' E'+t.episode);
+  const score=t.rating?'<span class="score">'+icon('star')+t.rating.toFixed(1)+'</span>':'';
+  return '<article class="card"><button class="tile" data-details="'+t.id+'" aria-label="Details for '+name+' · '+escapeHTML(info.join(' '))+'">'+
     '<div class="poster"><span>'+name+'</span><img loading="lazy" alt="" src="'+imageURL(t.id)+'"></div>'+
-    '<strong>'+name+'</strong><small>'+escapeHTML(info.filter(Boolean).join('  ·  '))+'</small></button>'+
+    '<strong>'+name+'</strong><small>'+score+escapeHTML(info.filter(Boolean).join('  ·  '))+'</small></button>'+
     '<button class="round pin" data-save="'+t.id+'"></button></article>';
 }
-document.addEventListener('error',e=>{if (e.target.tagName==='IMG') e.target.hidden=true;},true);
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG') e.target.hidden=true;},true);
 function row(name,list,key) {
-  return '<section class="row"><div class="rowhead"><h2>'+name+'</h2><button class="link" data-nav="'+key+'">View all</button>'+
-    arrows('scroll',name)+'</div><div class="rail">'+list.slice(0,18).map(tile).join('')+'</div></section>';
+  if(!list.length) return '';
+  const heading=escapeHTML(name);
+  return '<section class="row" data-row="'+key+'"><div class="rowhead"><h2>'+(key==='trending'?icon('trend'):'')+
+    heading+'</h2><button class="link" data-nav="'+key+'">View all</button>'+
+    arrows('scroll',heading)+'</div><div class="rail">'+list.slice(0,18).map(tile).join('')+'</div></section>';
 }
-function feed(type) {
-  return unique([...feeds[type],...picks.filter(t=>t.type===type)]);
+const feed=type=>unique([...feeds[type],...picks.filter(t=>t.type===type)]);
+const merged=items=>items.map(item=>({...item,...titles.get(item.id)}));
+function shelves() {
+  const movie=feed('movie'), series=feed('series');
+  const all=unique([...picks,...movie,...series]);
+  const trending=unique(Array.from({length:Math.max(feeds.movie.length,feeds.series.length)},
+    (_,i)=>[feeds.movie[i],feeds.series[i]]).flat());
+  const seed=merged(saved).find(t=>t.genres.length);
+  const related=Discovery.similar(all,seed,new Set(saved.map(t=>t.id)));
+  const rated=all.filter(t=>t.rating>=8).sort((a,b)=>b.rating-a.rating);
+  const quick=movie.filter(t=>t.minutes>0&&t.minutes<=90);
+  const lists={home:all,movie,series,picks,trending,related,rated,quick,search:results,saved:merged(saved),history:merged(recent)};
+  const names={home:'Discover',movie:'Movies',series:'TV Shows',picks:'Top Picks',trending:'Trending now',
+    related:seed?'Because you saved '+seed.name:'For you',rated:'Highest rated',quick:'90 minutes or less',
+    saved:'My List',history:'Watch History',search:'Results for “'+query+'”'};
+  return {lists,names};
+}
+function rails(lists,names) {
+  const scrollPositions=new Map($$('.rail').map(r=>[r.parentElement.dataset.row,r.scrollLeft]));
+  catalog.innerHTML=['related','picks','trending','rated','quick','movie','series'].map(k=>row(names[k],lists[k],k)).join('');
+  $$('.rail').forEach(rail=>{
+    const [prev,next]=rail.previousElementSibling.querySelectorAll('.round');
+    rail.scrollLeft=scrollPositions.get(rail.parentElement.dataset.row)||0;
+    rail.onscroll=()=>{
+      prev.disabled=rail.scrollLeft<2;
+      next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;
+    };
+    rail.onscroll();
+  });
 }
 function render() {
+  const f=filterValues();
+  const {lists,names}=shelves();
+  const browsing=page==='home'&&!limits(f);
+  const list=lists[page];
+  const focus=document.activeElement;
+  const restore=catalog.contains(focus)?[focus.closest('.row')?.dataset.row,focus.getAttribute('aria-label')]:null;
+  visible=list.filter(t=>Discovery.matches(t,f));
   $$('header [data-nav]').forEach(btn=>{
     if(btn.dataset.nav===page) btn.setAttribute('aria-current','page');
     else btn.removeAttribute('aria-current');
   });
-  $('#feature').hidden=page!=='home';
-  if(page==='home') {
-    catalog.innerHTML=row('Top Picks',picks,'picks')+row('Popular Movies',feed('movie'),'movie')+row('Popular TV Shows',feed('series'),'series');
-    $$('.rail').forEach(rail=>{
-      const [prev,next]=rail.previousElementSibling.querySelectorAll('.round');
-      const update=()=>{
-        prev.disabled=rail.scrollLeft<2;
-        next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;
-      };
-      rail.onscroll=update;
-      update();
-    });
-  } else {
-    const names={movie:'Movies',series:'TV Shows',saved:'My List',history:'Watch History',picks:'Top Picks',search:'Results for “'+query+'”'};
-    let list=({search:results,saved,history:recent,picks})[page] || feed(page);
-    const filters=['search','saved','picks','history'].includes(page);
-    let controls=filters?'<div class="filters">'+['all','movie','series'].map((key,i)=>'<button class="filter" aria-pressed="'+(filter===key)+'" data-filter="'+key+'">'+['All','Movies','TV Shows'][i]+'</button>').join('')+'</div>':'';
-    if(page==='history' && recent.length) controls+='<button class="link" id="clearHistory">Clear history</button>';
-    if(filters && filter!=='all') list=list.filter(t=>t.type===filter);
-    const empty=page==='saved'&&!saved.length?'Use the + button on any title to save it here.':page==='history'&&!recent.length?'Titles you open will appear here.':'No matches found. Try another title or filter.';
-    catalog.innerHTML='<div class="head"><h2>'+escapeHTML(names[page])+'</h2>'+controls+'</div>'+
-      (list.length?'<div class="grid">'+list.map(tile).join('')+'</div>':'')+
-      (page==='search' && note?'<p class="empty" role="status">'+note+'</p>':list.length?'':'<p class="empty" role="status">'+empty+'</p>');
+  $('#feature').hidden=!browsing;
+  reflect(f);
+  if(browsing) rails(lists,names);
+  else {
+    const clearHistory=page==='history'&&recent.length?'<button class="link" id="clearHistory">Clear history</button>':'';
+    const empty=page==='saved'&&!saved.length?'Use the + button on a title to save it here.':
+      page==='history'&&!recent.length?'Titles you open will appear here.':
+      limits(f)?'No matches. Try removing a filter.':'No matches. Try another title.';
+    const loading=page==='search'&&note==='Searching…';
+    const enrich=ensureFilterData(list,f);
+    const msg=(page==='search'?note:'')+(enrich?' Checking title details…':'');
+    catalog.innerHTML='<div class="head"><h2>'+escapeHTML(names[page])+'</h2><span class="total">'+visible.length+
+      (visible.length===1?' title':' titles')+'</span>'+clearHistory+'</div>'+
+      (msg?'<div class="progress" role="status">'+msg+'</div>':'')+
+      (visible.length?'<div class="grid">'+visible.map(tile).join('')+'</div>':
+      loading||enrich||msg?'':'<p class="empty">'+empty+'</p>');
+    $('#announce').textContent=visible.length+' matching titles';
   }
   refreshButtons();
+  if(restore?.[1]) {
+    const btn=$$('#catalog button').find(b=>b.getAttribute('aria-label')===restore[1]&&b.closest('.row')?.dataset.row===restore[0]);
+    btn?.focus({preventScroll:true});
+  }
 }
 async function json(path,signal) {
   const response=await fetch(api+path,{signal});
@@ -159,24 +252,104 @@ async function getFeed(type) {
   try {
     const data=await json('/catalog/'+type+'/top.json',AbortSignal.timeout(22000));
     feeds[type]=data.metas.map(add).filter(Boolean);
-    if(page===type) render();
-    if(page==='home') {
-      const rail=$$('.rail')[type==='movie'?1:2];
-      if(rail && !rail.scrollLeft && !rail.contains(document.activeElement)) {
-        rail.innerHTML=feed(type).slice(0,18).map(tile).join('');
-        rail.onscroll();
-        refreshButtons();
-      }
-    }
-  } catch { /* Keep the curated selection if the live feed is offline. */ }
+    render();
+  } catch { /* Curated picks are available without a live feed. */ }
 }
+
+// Search pages can contain dozens of sparse results. Limit concurrent lookups
+// and abandon queued work as soon as a query or filter no longer needs it.
+const pending=new Map(), lookedUp=new Set();
+function enrichTitle(t) {
+  if(pending.has(t.id)) return pending.get(t.id);
+  const job=json('/meta/'+t.type+'/'+t.id+'.json',AbortSignal.timeout(9500))
+    .then(({meta})=>{
+      if(meta?.id!==t.id||meta.type!==t.type) throw Error('Mismatched title');
+      return add(meta);
+    }).catch(()=>null).finally(()=>{pending.delete(t.id);lookedUp.add(t.id);});
+  pending.set(t.id,job);
+  return job;
+}
+function ensureFilterData(list,f) {
+  if(!f.genres.length && !f.rating && !f.runtime) return false;
+  const missing=list.filter(t=>!(t.genres.length&&t.minutes)&&!lookedUp.has(t.id)&&(!f.type||t.type===f.type)&&(!f.year||t.year===f.year)&&
+    ((f.genres.length&&!t.genres.length)||(f.rating&&!t.rating)||(f.runtime&&!t.minutes)));
+  for(const t of missing) {
+    if(checking>=4) break;
+    if(pending.has(t.id)) continue;
+    checking++;
+    enrichTitle(t).finally(()=>{checking--;render();});
+  }
+  return missing.length>0;
+}
+function paintDetails(t,loading=false) {
+  $('#detailTitle').textContent=t.name;
+  $('#facts').innerHTML=[t.rating?'<span><b>IMDb</b>'+t.rating.toFixed(1)+'</span>':'',escapeHTML(t.year),
+    runtimeLabel(t),escapeHTML(t.genres.join(', '))].filter(Boolean).join('<i></i>');
+  $('#overview').textContent=t.description||featured.find(x=>x[0]===t.id)?.[4]||
+    (loading?'Loading synopsis…':'A synopsis isn’t available for this title.');
+  $('#cast').textContent=t.cast.length?'Starring '+t.cast.join(', '):'';
+}
+async function showDetails(id,random=false) {
+  const t=titles.get(id);
+  if(!t) return;
+  isPick=random;
+  selectedDetail=id;
+  $('#detailKind').textContent=(random?'Your pick   /   ':'')+typeName(t.type);
+  const art=$('.still img');
+  art.hidden=false;
+  art.src=imageURL(id,true);
+  $('#start').dataset.play=id;
+  $('#addTitle').dataset.save=id;
+  $('#reroll').hidden=!random||visible.length<2;
+  const needed=!t.description||!t.genres.length||!t.minutes||!t.rating;
+  paintDetails(t,needed);
+  refreshButtons();
+  if(!details.open) details.showModal();
+  details.scrollTop=0;
+  if(needed) {
+    await enrichTitle(t);
+    if(selectedDetail===id&&details.open) paintDetails(t);
+    if(page!=='home'||limits(filterValues())) render();
+  }
+}
+function surprise() {
+  const t=Discovery.random(visible,lastPick);
+  if(t){lastPick=t.id;showDetails(t.id,true);}
+}
+details.querySelector('.still button').onclick=()=>details.close();
+details.addEventListener('click',e=>{
+  if(e.target!==details)return;
+  const rect=details.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) details.close();
+});
+$('#surprise').onclick=surprise;
+$('#reroll').onclick=surprise;
+function applyFilters() {
+  const before=$('#feature').hidden;
+  render();
+  if(before!==$('#feature').hidden) $('.bar').scrollIntoView({block:'nearest'});
+}
+$('#toggle').onclick=$('#allGenres').onclick=()=>{
+  toggleOptions($('#options').hidden);
+  if(!$('#options').hidden && $('#options').getBoundingClientRect().bottom>innerHeight) {
+    $('.bar').scrollIntoView({block:'start'});
+  }
+};
+$('#options').onchange=e=>{
+  if(e.target.id==='type'&&(page==='movie'||page==='series')) page=e.target.value||'home';
+  applyFilters();
+};
 let debounce, searchController, returnTo='home';
-function navigate(dest) {
+function navigate(dest,reset=true) {
   clearTimeout(debounce);
   searchController?.abort();
   page=dest;
   input.value=query='';
-  filter='all';
+  if(reset){resetFilters();toggleOptions(false);}
+  if(dest==='series'||dest==='movie') {
+    if(reset) $('#type').value=dest;
+    else page=$('#type').value||'home';
+  }
   window.scrollTo(0,0);
   render();
 }
@@ -184,10 +357,10 @@ function search() {
   clearTimeout(debounce);
   searchController?.abort();
   query=input.value.trim();
-  if (!query) return navigate(page==='search'?returnTo:page);
+  if (!query) return navigate(page==='search'?returnTo:page,false);
   if(page!=='search') {
     returnTo=page;
-    filter=page==='movie'||page==='series'?page:'all';
+    if(page==='movie'||page==='series') $('#type').value=page;
   }
   page='search';
   const term=query.toLowerCase();
@@ -206,7 +379,7 @@ function search() {
       return (id?[data.meta]:data.metas).filter(Boolean).map(add).filter(Boolean);
     }));
     clearTimeout(timeout);
-    if(ctl.signal.aborted && ctl.signal.reason!=='timeout') return;
+    if(ctl!==searchController || page!=='search' || term!==query.toLowerCase() || (ctl.signal.aborted && ctl.signal.reason!=='timeout')) return;
     const [a,b]=sets.map(s=>s.value||[]);
     const mixed=Array.from({length:Math.max(a.length,b.length)},(_,i)=>[a[i],b[i]]).flat();
     results=unique([...mixed,...local]).sort((a,b)=>Number(b.name.toLowerCase()===term)-Number(a.name.toLowerCase()===term));
@@ -328,11 +501,21 @@ document.addEventListener('click',e=>{
   if(!btn) return;
   const d=btn.dataset;
   if(d.nav) navigate(d.nav);
-  if(d.play) play(d.play);
+  if(d.details) showDetails(d.details);
+  if(d.play) {
+    if(details.open) details.close();
+    play(d.play);
+  }
+  if('genre' in d) {
+    if(!d.genre) selected.clear();
+    else if(selected.has(d.genre)) selected.delete(d.genre);
+    else selected.add(d.genre);
+    applyFilters();
+  }
+  if('clear' in d){if(page==='movie'||page==='series')page='home';resetFilters();applyFilters();}
   if(d.save) save(d.save);
   if(d.step) hero(slide+Number(d.step));
   if(d.slide) hero(Number(d.slide));
-  if(d.filter){filter=d.filter;render();}
   if(d.scroll){
     const rail=btn.closest('.row').querySelector('.rail');
     rail.scrollBy({left:rail.clientWidth*Number(d.scroll),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -346,9 +529,10 @@ input.onkeydown=e=>{
   if(e.key==='Escape'){e.preventDefault();navigate(page==='search'?returnTo:page);input.blur();}
 };
 document.addEventListener('keydown',e=>{
-  if(dialog.open || e.target===input || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(dialog.open || details.open || e.target===input || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.key==='/'){e.preventDefault();input.focus();input.select();}
-  if(e.key==='Escape' && page==='search') navigate(returnTo);
+  if(e.key==='Escape' && !$('#options').hidden) toggleOptions(false);
+  else if(e.key==='Escape' && page==='search') navigate(returnTo);
 });
 function resize() {
   input.placeholder=innerWidth<=680?'Search titles':'Search movies & TV shows';
@@ -360,3 +544,5 @@ render();
 resize();
 getFeed('movie');
 getFeed('series');
+const seed=saved[0] && titles.get(saved[0].id);
+if(seed && !seed.genres.length) enrichTitle(seed).then(()=>{store('list',merged(saved));render();});
