@@ -11,15 +11,15 @@
   <link rel="preconnect" href="https://images.metahub.space">
   <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt0816692/img">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
-  <link rel="stylesheet" href="watch.css">
-  <script src="discovery.js" defer></script>
-  <script src="watch.js" defer></script>
+  <link rel="stylesheet" href="watch.css?v=2">
+  <script src="discovery.js?v=2" defer></script>
+  <script src="player.js" defer></script>
+  <script src="watch.js?v=2" defer></script>
 </head>
 <body>
   <header>
-    <button class="brand" data-nav="home" aria-label="Watch home">
-      <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 3.5Q3 1 5.5 2.4L35 18.1Q38.4 20 35 21.9L5.5 37.6Q3 39 3 36.5V27l13-7L3 13Z"/><path d="M3 17.5v5l5-2.5Z"/></svg>WATCH
-    </button>
+    <div class="brand"><a href="room.html" aria-label="Private sign-in">
+      <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 3.5Q3 1 5.5 2.4L35 18.1Q38.4 20 35 21.9L5.5 37.6Q3 39 3 36.5V27l13-7L3 13Z"/><path d="M3 17.5v5l5-2.5Z"/></svg></a><button data-nav="home" aria-label="Watch home">WATCH</button></div>
     <nav aria-label="Browse">
       <button data-nav="home" aria-current="page">Home</button>
       <button data-nav="movie">Movies</button>

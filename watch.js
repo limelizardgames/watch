@@ -29,7 +29,7 @@ const titles = new Map();
 const ids = new Map();
 function add(item) {
   const id = item.imdb_id || item.id;
-  if (!valid(id) || !['movie','series'].includes(item.type) || !item.name) return null;
+  if (Discovery.adult(item) || !valid(id) || !['movie','series'].includes(item.type) || !item.name) return null;
   const num=Number(item.moviedb_id);
   if(Number.isSafeInteger(num) && num>0) ids.set(id,num);
   const data=titles.get(id)||{};
@@ -68,8 +68,13 @@ const featured = [
   ['tt1856101','8.0','2h 44m','Sci-Fi, Mystery','A discovery on a remote farm sends Officer K into the ruins of the past in search of a missing blade runner.'],
   ['tt4574334','8.6','5 Seasons','Sci-Fi, Horror','When a boy disappears in Hawkins, his friends meet a girl with strange powers and uncover a world beneath their own.']
 ];
-const read = key => {
-  try {return JSON.parse(localStorage.getItem('watch.v1.'+key)||'[]').filter(x=>x && add(x));}
+const read = async key => {
+  try {
+    const raw=JSON.parse(localStorage.getItem('watch.v1.'+key)||'[]');
+    const items=(await Discovery.publicItems(raw)).filter(x=>add(x));
+    if(items.length!==raw.length) store(key,items);
+    return items;
+  }
   catch {return [];}
 };
 let toastTimer;
@@ -82,7 +87,7 @@ function store(key,value) {
   try {localStorage.setItem('watch.v1.'+key,JSON.stringify(value));}
   catch {notify('Storage unavailable. Changes will last for this visit.');}
 }
-let saved=read('list'), recent=read('history');
+let saved=[], recent=[];
 let page='home', slide=0, results=[], note='', query='', active=null;
 const feeds={movie:[],series:[]};
 const findSaved = id => saved.some(t=>t.id===id);
@@ -251,7 +256,7 @@ async function json(path,signal) {
 async function getFeed(type) {
   try {
     const data=await json('/catalog/'+type+'/top.json',AbortSignal.timeout(22000));
-    feeds[type]=data.metas.map(add).filter(Boolean);
+    feeds[type]=(await Discovery.publicItems(data.metas)).map(add).filter(Boolean);
     render();
   } catch { /* Curated picks are available without a live feed. */ }
 }
@@ -376,7 +381,7 @@ function search() {
     const sets=await Promise.allSettled(['movie','series'].map(async type=>{
       const path=id?'/meta/'+type+'/'+id+'.json':'/catalog/'+type+'/top/search='+encodeURIComponent(term)+'.json';
       const data=await json(path,ctl.signal);
-      return (id?[data.meta]:data.metas).filter(Boolean).map(add).filter(Boolean);
+      return (await Discovery.publicItems(id?[data.meta]:data.metas)).map(add).filter(Boolean);
     }));
     clearTimeout(timeout);
     if(ctl!==searchController || page!=='search' || term!==query.toLowerCase() || (ctl.signal.aborted && ctl.signal.reason!=='timeout')) return;
@@ -423,12 +428,7 @@ function embed() {
   const media=tv?'tv/':'movie/';
   const url=vid?'https://vidsrc.sh/embed/'+media+title.id+(tv?'/'+season+'/'+episode:''):
     'https://cinesrc.st/embed/'+media+tmdb+'?'+(tv?'s='+season+'&e='+episode+'&autonext=false&':'')+'color=%23bcfb45&autoplay=false';
-  const frame=document.createElement('iframe');
-  frame.title=title.name+(tv?' · Season '+season+' Episode '+episode:'');
-  frame.sandbox='allow-scripts allow-same-origin allow-presentation';
-  frame.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';
-  frame.referrerPolicy='origin';
-  frame.src=url;
+  const frame=playerFrame(url,title.name+(tv?' · Season '+season+' Episode '+episode:''));
   screenBox.append(frame);
   remember();
 }
@@ -450,6 +450,12 @@ async function play(id) {
     if(!state.tmdb || title.type==='series') {
       const {meta}=await json('/meta/'+title.type+'/'+id+'.json',AbortSignal.timeout(10000));
       if(active!==state) return;
+      if(Discovery.adult(meta)) {
+        active=null;
+        dialog.close();
+        notify('This title is unavailable.');
+        return;
+      }
       if(meta.id!==id || meta.type!==title.type) throw new Error('Mismatched title');
       const tmdb=Number(meta.moviedb_id);
       if(Number.isSafeInteger(tmdb) && tmdb>0){state.tmdb=tmdb;ids.set(id,tmdb);}
@@ -539,10 +545,14 @@ function resize() {
   $$('.rail').forEach(rail=>rail.onscroll?.());
 }
 window.addEventListener('resize',resize);
-hero(0);
-render();
-resize();
-getFeed('movie');
-getFeed('series');
-const seed=saved[0] && titles.get(saved[0].id);
-if(seed && !seed.genres.length) enrichTitle(seed).then(()=>{store('list',merged(saved));render();});
+async function startWatch() {
+  [saved,recent]=await Promise.all([read('list'),read('history')]);
+  hero(0);
+  render();
+  resize();
+  getFeed('movie');
+  getFeed('series');
+  const seed=saved[0] && titles.get(saved[0].id);
+  if(seed && !seed.genres.length) enrichTitle(seed).then(()=>{store('list',merged(saved));render();});
+}
+startWatch();

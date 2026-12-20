@@ -40,7 +40,7 @@ There is no build step, package installation or API key. Network access supplies
 Run the discovery tests with Node.js 20 or newer from the repository root.
 
 ```sh
-node --test tests/discovery.test.js
+node --test tests/*.test.js
 ```
 
 For a browser smoke test on desktop and mobile, try the following.
@@ -49,3 +49,11 @@ For a browser smoke test on desktop and mobile, try the following.
 2. Save a title with **+**, reload, and verify My List and the related row on Home. Confirm the saved title is excluded from that row. Test scrolling and **View all**.
 3. Search by title, then paste `https://www.imdb.com/title/tt0903747/`. Open the details and choose **Play Now**. Change the season and episode and check the iframe URL.
 4. Switch players and inspect the iframe sandbox. Neither player should have popup or top navigation permissions. Closing the dialog removes the iframe. Reopen the series through Watch History and verify the episode.
+
+## Separate collection
+
+The optional collection uses a browser-side lock. Its encrypted data and application code are public on GitHub Pages. A short password is vulnerable to offline guessing. This convenience feature cannot enforce age or provide server-side authorization. Do not reuse sensitive credentials.
+
+Opening an entry sends its movie ID to CineSrc. An explicit IMDb lookup sends the ID to Cinemeta. Neither the username nor password is sent to these services. The separate page does not use WATCH's local history or My List. Locking, navigating away, reloading or spending ten idle minutes outside the player clears the collection. The browser and third-party services can retain their own records.
+
+The public catalog filters the separate collection's ID fingerprints and entries flagged as adult by the provider. Missing or incorrect provider metadata can leave other mature titles visible. Keep the ID filter in sync when repacking the collection. Never commit a plaintext collection or password.

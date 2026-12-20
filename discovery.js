@@ -1,5 +1,35 @@
 // Data utilities shared by the static site and node --test.
 const Discovery = (() => {
+  // Some providers omit the Adult flag on search previews. Also check the
+  // collection's ID fingerprints. This is a display filter, not authorization.
+  const excluded = new Set([
+    "11ac843e7dda6339b9a38431ee39a3a95902b30ed4192d9399e6d5b90cbfc515",
+    "12dd0f5c61f3fe652e9bac6c22c8de9d8a06e127ef626024c48d220fda39d11f",
+    "2909c164a2d5b08e4f581d11e7418f96cbeb6dd75f6a10fb50a5c8e5ca4050b8",
+    "2c07cb9dfe528798b4026013d9c63b3dc5d06652401af94b36669d788091a55c",
+    "843e015963be1801a87b8e0b8a6e70b2f69dcf88200f2d10964fe338f39c18d3",
+    "88c4486b4b5263c8f0c2ddfd23a292e3e39f0cca6df4866791993c9e4a8f9731",
+    "8e58a02fb4e2b647248de4413ab765646b34fb148ccb8afb101a1249d45bdf15",
+    "97fd286948f5e53bc972afcfcea1ccc7e35bc1bd841f6072441f132f77ecc0c8",
+    "98835e502edaecc3a0be9a1ab8962b992b2a1b2f4d038b59f733bec38acf6a5c",
+    "bd87daa1ff156534ff71c95b97a60104d083022a0b7203e699d5850d88225aa7",
+    "e609fbf1a1f4fc5d916905ac399f493491a393bf7adf34138a0d265700e86bcd"
+]);
+  function adult(item) {
+    return !!(item.adult || +item.isAdult===1 || [item.genre,item.genres].some(list=>
+      String(list||'').split(',').some(g=>g.trim().toLowerCase()==='adult')));
+  }
+  async function publicItems(items) {
+    const checks=await Promise.all(items.map(async item=>{
+      if(!item || adult(item)) return false;
+      const id=item.imdb_id||item.id;
+      if(!/^tt[0-9]{6,12}$/.test(id)) return false;
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+      const fingerprint=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+      return !excluded.has(fingerprint);
+    }));
+    return items.filter((_,i)=>checks[i]);
+  }
   function minutes(value) {
     const s=String(value||'').trim().toLowerCase();
     if (/^\d+$/.test(s)) return Number(s);
@@ -43,6 +73,6 @@ const Discovery = (() => {
     const candidates=list.length>1?list.filter(t=>t.id!==last):list;
     return candidates[Math.floor(rng()*candidates.length)];
   }
-  return {minutes,normalize,matches,similar,random};
+  return {publicItems,adult,minutes,normalize,matches,similar,random};
 })();
 if (typeof module!=='undefined') module.exports=Discovery;
