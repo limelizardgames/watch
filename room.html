@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#090b0f">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://v3-cinemeta.strem.io https://cinemeta-catalogs.strem.io https://cinemeta-live.strem.io; frame-src https://cinesrc.st; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self' https://files.tmdb.org https://v3-cinemeta.strem.io https://cinemeta-catalogs.strem.io https://cinemeta-live.strem.io; frame-src https://cinesrc.st; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>WATCH · Sign in</title>
   <link rel="stylesheet" href="watch.css?v=2">
-  <link rel="stylesheet" href="room.css">
+  <link rel="stylesheet" href="room.css?v=3">
   <script defer src="player.js"></script>
   <script defer src="collection.js"></script>
-  <script defer src="room.js"></script>
+  <script defer src="room.js?v=3"></script>
 </head>
 <body>
   <div class="topline">
@@ -36,14 +36,22 @@
     </section>
     <section id="room" hidden>
       <div class="eyebrow">18+ &nbsp; / &nbsp; Private collection</div>
-      <h1>Movies</h1>
+      <div class="heading"><h1>Movies</h1><span id="total"></span></div>
+      <div class="feed"><span id="feed" role="status"></span><button class="link" id="retryFeed" hidden>Try again</button></div>
       <form id="searchForm" autocomplete="off" method="post">
-        <input type="search" id="find" aria-label="Filter by title, year or IMDb ID" placeholder="Search collection or enter an IMDb ID" spellcheck="false" maxlength="120">
+        <input type="search" id="find" aria-label="Search by title, TMDB number or IMDb ID" placeholder="Search titles or paste an IMDb ID" spellcheck="false" maxlength="120">
         <button class="secondary" id="lookup">Find movie</button>
       </form>
+      <div class="toolbar">
+        <label>Sort by <select id="sort"><option value="featured">Featured</option><option value="az">Title A–Z</option><option value="latest">Highest TMDB ID</option></select></label>
+        <button class="pill" id="shuffle">Surprise me</button>
+      </div>
       <p id="hint" role="status"></p>
+      <div class="pager" id="topPager"></div>
       <div id="movies"></div>
-      <p>Playback depends on CineSrc. WATCH won't save these titles to your history or My List. External providers may log requests.</p>
+      <div class="pager" id="bottomPager"></div>
+      <p>Catalog data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. A listing does not guarantee a stream.</p>
+      <p>WATCH won't save these titles to your history or My List. External providers may log requests.</p>
     </section>
   </main>
   <dialog id="player" aria-labelledby="playing">
@@ -51,7 +59,12 @@
       <button id="close" class="round" aria-label="Close player" autofocus>×</button>
     </div>
     <div id="screen"></div>
-    <div class="controls"><span id="message" role="status"></span><button class="link" id="retry">Reload</button><button class="link" id="lockPlayer">Lock</button></div>
+    <div class="controls"><span id="message" role="status"></span><button class="link" id="retry">Retry CineSrc</button><button class="link" id="lockPlayer">Lock</button></div>
+    <div class="alternatives">
+      <button class="pill" id="local">Play a local file</button>
+      <input type="file" id="file" accept="video/*" hidden>
+      <a id="optionsLink" target="_blank" rel="noopener noreferrer" class="link">Check JustWatch ↗</a>
+    </div>
   </dialog>
 </body>
 </html>
