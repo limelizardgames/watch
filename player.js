@@ -1,4 +1,4 @@
-// Shared by the standard player and the separate collection.
+// Keep the same iframe restrictions for both player providers.
 function playerFrame(url,title) {
   const frame=document.createElement('iframe');
   frame.title=title;

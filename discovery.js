@@ -1,7 +1,6 @@
 // Data utilities shared by the static site and node --test.
 const Discovery = (() => {
-  // Some providers omit the Adult flag on search previews. Also check the
-  // collection's ID fingerprints. This is a display filter, not authorization.
+  // Keep known adult titles out of public results even if a preview omits genre flags.
   const excluded = new Set([
     "11ac843e7dda6339b9a38431ee39a3a95902b30ed4192d9399e6d5b90cbfc515",
     "12dd0f5c61f3fe652e9bac6c22c8de9d8a06e127ef626024c48d220fda39d11f",

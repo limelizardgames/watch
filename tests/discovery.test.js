@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {minutes,normalize,matches,similar,random} = require('../discovery.js');
+const {publicItems,minutes,normalize,matches,similar,random} = require('../discovery.js');
 
 const movie = normalize({id:'tt0000001',name:'One',type:'movie',releaseInfo:'2024',
   imdbRating:'8.2',genres:['Action','Science Fiction'],runtime:'2h 30m'});
@@ -42,4 +42,12 @@ test('random picks respect filtering, empty and single lists, and rerolls',()=>{
   assert.equal(random(list.filter(t=>matches(t,filters)),movie.id),movie);
   assert.equal(random(list,null,()=>0.999),show);
   assert.equal(random(list,show.id,()=>0.999),movie);
+});
+
+test('public browsing excludes adult flags and malformed entries before rendering',async()=>{
+  const visible={id:'tt0000001',genres:['Adventure']};
+  const results=await publicItems([visible,{id:'tt0000002',genres:['Action','Adult']},
+    {id:'tt0000003',genre:'Drama, adult'},{id:'tt0000004',adult:true},
+    {id:'tt0000005',isAdult:1},null,{id:'invalid'}]);
+  assert.deepEqual(results,[visible]);
 });

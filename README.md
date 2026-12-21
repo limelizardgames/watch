@@ -35,6 +35,8 @@ There is no build step, package installation or API key. Network access supplies
 - Stream availability, access rights, provider restrictions and regional availability vary. Use only content you are authorized to view. No video files are hosted in this repository.
 - My List and the last 60 opened titles are saved in local storage per browser. History records the last selected episode, even if playback failed. Clear it with **Watch History → Clear history**.
 
+The catalog filters titles flagged as adult and excludes known IDs when a search preview omits those flags. Provider metadata can be incomplete.
+
 ## Test
 
 Run the discovery tests with Node.js 20 or newer from the repository root.
@@ -49,17 +51,3 @@ For a browser smoke test on desktop and mobile, try the following.
 2. Save a title with **+**, reload, and verify My List and the related row on Home. Confirm the saved title is excluded from that row. Test scrolling and **View all**.
 3. Search by title, then paste `https://www.imdb.com/title/tt0903747/`. Open the details and choose **Play Now**. Change the season and episode and check the iframe URL.
 4. Switch players and inspect the iframe sandbox. Neither player should have popup or top navigation permissions. Closing the dialog removes the iframe. Reopen the series through Watch History and verify the episode.
-
-## Separate collection
-
-The optional collection uses a browser-side lock. Its encrypted data and application code are public on GitHub Pages. A short password is vulnerable to offline guessing. This convenience feature cannot enforce age or provide server-side authorization. Do not reuse sensitive credentials.
-
-On sign-in, a dedicated worker fetches TMDB's public daily movie ID export and merges the matching collection with the encrypted starter records by TMDB ID. It tries earlier dates if the latest file is missing. An offline feed leaves the original titles and a retry button. Modern browser support for Web Crypto, Web Workers and DecompressionStream is required. See [TMDB daily ID exports](https://developer.themoviedb.org/docs/daily-id-exports).
-
-The export contains original titles and IDs. Runtime, year and IMDb IDs are only available on enriched records. Search by title, use # followed by a TMDB number, or submit an IMDb ID for a Cinemeta lookup. The featured order starts with the curated entries. Highest TMDB ID is an ID sort and does not indicate release date.
-
-A catalog entry does not guarantee an available stream. Selecting a card sends the TMDB ID to the sandboxed CineSrc frame. JustWatch opens a US search in a separate tab only on request. Local file playback uses a temporary browser object URL. The video is never uploaded. Closing or locking removes the player and releases the object URL.
-
-The private page never adds entries to WATCH's My List or history. Locking, navigating away, reloading or spending ten idle minutes outside the player clears the collection and terminates the worker. Browsers and third-party services can retain their own records.
-
-The public catalog filters the starter collection's ID fingerprints and entries flagged as adult by its provider. The public side does not download the private feed. Incomplete metadata can leave other mature titles visible. Never commit passwords or unencrypted starter records.
