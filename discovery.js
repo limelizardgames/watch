@@ -72,6 +72,16 @@ const Discovery = (() => {
     const candidates=list.length>1?list.filter(t=>t.id!==last):list;
     return candidates[Math.floor(rng()*candidates.length)];
   }
-  return {publicItems,adult,minutes,normalize,matches,similar,random};
+  function ordered(items,order) {
+    const by={
+      new:(a,b)=>(Number(b.year)||0)-(Number(a.year)||0),
+      old:(a,b)=>(Number(a.year)||Infinity)-(Number(b.year)||Infinity),
+      rating:(a,b)=>b.rating-a.rating,
+      short:(a,b)=>(a.minutes||Infinity)-(b.minutes||Infinity),
+      name:(a,b)=>a.name.localeCompare(b.name)
+    };
+    return by[order]?items.slice().sort(by[order]):items;
+  }
+  return {ordered,publicItems,adult,minutes,normalize,matches,similar,random};
 })();
 if (typeof module!=='undefined') module.exports=Discovery;

@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b0f">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://v3-cinemeta.strem.io https://cinemeta-catalogs.strem.io https://cinemeta-live.strem.io; img-src https://images.metahub.space https://live.metahub.space data:; frame-src https://vidsrc.sh https://cinesrc.st; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://v3-cinemeta.strem.io https://cinemeta-catalogs.strem.io https://cinemeta-live.strem.io; img-src https://images.metahub.space https://live.metahub.space data:; frame-src https://vidsrc.sh https://cinesrc.st; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Watch — Movies &amp; TV Shows</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23bbfc41' d='M3 1 31 16 3 31V21l10-5L3 11Z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://images.metahub.space">
-  <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt0816692/img">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
-  <link rel="stylesheet" href="watch.css?v=3">
-  <script src="discovery.js?v=2" defer></script>
-  <script src="player.js" defer></script>
-  <script src="watch.js?v=2" defer></script>
+  <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt15239678/img">
+  <link rel="preload" href="catalog.json?v=5" as="fetch" crossorigin>
+  <link rel="stylesheet" media="print" id="webfont" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
+  <link rel="stylesheet" href="watch.css?v=5">
+  <script src="discovery.js?v=5" defer></script>
+  <script src="player.js?v=5" defer></script>
+  <script src="watch.js?v=5" defer></script>
+  <script src="navigation.js?v=5" defer></script>
 </head>
 <body>
   <header>
@@ -23,6 +25,7 @@
     </button>
     <nav aria-label="Browse">
       <button data-nav="home" aria-current="page">Home</button>
+      <button data-nav="browse">Browse</button>
       <button data-nav="movie">Movies</button>
       <button data-nav="series">TV Shows</button>
       <button data-nav="saved">My List</button>
@@ -42,6 +45,7 @@
       <div id="intro" aria-live="polite"></div>
       <div id="slides"></div>
     </section>
+    <div id="continue"></div>
     <section id="discover" aria-label="Discover titles">
       <div class="bar">
         <div class="genres" role="group" aria-label="Genres"></div>
@@ -65,6 +69,13 @@
       <div id="applied"></div>
     </section>
     <div id="catalog"></div>
+    <div id="pagination" hidden>
+      <button id="previousPage" class="round" data-icon="left" aria-label="Previous page"></button>
+      <label>Page <input id="pageNumber" aria-label="Page number" type="number" min="1" value="1"> of <span id="pageCount"></span></label>
+      <button id="nextPage" class="round" data-icon="right" aria-label="Next page"></button>
+    </div>
+    <div id="extend" hidden><button class="secondary" id="loadMore">Load more titles</button><p role="status" id="feedNote"></p></div>
+    <button id="backTop" class="round" hidden aria-label="Back to top" data-icon="down"></button>
     <div id="announce" class="sr" role="status"></div>
   </main>
   <noscript>Enable JavaScript to browse titles and use the player.</noscript>
@@ -74,13 +85,17 @@
       <div class="eyebrow" id="detailKind"></div>
       <h2 id="detailTitle"></h2>
       <div id="facts" class="meta"></div>
+      <div id="progressLine" hidden><span></span><progress max="100"></progress></div>
       <p id="overview"></p>
       <p id="cast"></p>
       <div class="actions">
         <button id="start" class="primary"><span data-icon="play"></span>Play Now</button>
+        <button id="restart" class="secondary" hidden>Start over</button>
         <button id="addTitle" class="secondary"></button>
         <button id="reroll" class="round" aria-label="Pick another" title="Pick another" data-icon="shuffle"></button>
       </div>
+      <button class="link" id="forget" hidden>Remove from Continue Watching</button>
+      <section id="similar" hidden><h3>More like this</h3><div></div></section>
     </div>
   </dialog>
   <dialog id="player" aria-labelledby="playing">
@@ -92,6 +107,8 @@
     <div id="screen"></div>
     <div class="controls">
       <div id="episodes"></div>
+      <button id="nextEpisode" class="link" hidden>Next episode</button>
+      <button id="fromStart" class="link" hidden>Start over</button>
       <label class="source">Player <select id="provider"><option value="cinesrc.st">CineSrc</option><option value="vidsrc.sh">VidSrc</option></select></label>
       <button id="reload" aria-label="Reload player" title="Reload player" class="round" data-icon="reload"></button>
     </div>

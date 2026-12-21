@@ -51,3 +51,31 @@ test('public browsing excludes adult flags and malformed entries before renderin
     {id:'tt0000005',isAdult:1},null,{id:'invalid'}]);
   assert.deepEqual(results,[visible]);
 });
+
+test('catalog sorting keeps unknown values last without mutating the feed',()=>{
+  const {ordered}=require('../discovery.js');
+  const a={name:'Zulu',year:'2019',rating:8,minutes:103};
+  const b={name:'Alpha',year:'2025',rating:7,minutes:90};
+  const c={name:'Unknown',year:'',rating:0,minutes:0};
+  const input=[c,b,a];
+  for(const key of ['rating','old']) assert.deepEqual(ordered(input,key),[a,b,c]);
+  for(const key of ['short','new']) assert.deepEqual(ordered(input,key),[b,a,c]);
+  assert.deepEqual(ordered(input,'name'),[b,c,a]);
+  assert.deepEqual(input,[c,b,a]);
+});
+
+test('index has unique public titles with valid genre references',async()=>{
+  const index=require('../catalog.json');
+  const ids=new Set();
+  for(const type of ['movie','series']){
+    const records=index[type].records;
+    assert.ok(records.length>1000);
+    for(const [id,name,year,rating,minutes,tags] of records){
+      assert.ok(!ids.has(id)&&name&&minutes>=0&&rating>=0&&rating<=10);
+      ids.add(id);
+      assert.ok(tags.length&&tags.every(tag=>index.genres[tag]));
+    }
+    const items=records.map(([id,,,,,tags])=>({id,genres:tags.map(i=>index.genres[i])}));
+    assert.equal((await publicItems(items)).length,records.length);
+  }
+});
