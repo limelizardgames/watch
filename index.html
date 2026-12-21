@@ -12,11 +12,11 @@
   <link rel="preload" as="image" href="https://images.metahub.space/background/medium/tt15239678/img">
   <link rel="preload" href="catalog.json?v=5" as="fetch" crossorigin>
   <link rel="stylesheet" media="print" id="webfont" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900;1000&amp;display=swap">
-  <link rel="stylesheet" href="watch.css?v=5">
+  <link rel="stylesheet" href="watch.css?v=6">
   <script src="discovery.js?v=5" defer></script>
   <script src="player.js?v=5" defer></script>
-  <script src="watch.js?v=5" defer></script>
-  <script src="navigation.js?v=5" defer></script>
+  <script src="watch.js?v=6" defer></script>
+  <script src="navigation.js?v=6" defer></script>
 </head>
 <body>
   <header>
@@ -112,7 +112,21 @@
       <label class="source">Player <select id="provider"><option value="cinesrc.st">CineSrc</option><option value="vidsrc.sh">VidSrc</option></select></label>
       <button id="reload" aria-label="Reload player" title="Reload player" class="round" data-icon="reload"></button>
     </div>
-    <p id="protection"><span data-icon="shield"></span><span id="message"></span></p>
+    <div id="playerFooter">
+      <p id="protection"><span data-icon="shield"></span><span id="message"></span></p>
+      <button id="alternative" aria-expanded="false" aria-controls="externalViewing" hidden>
+        Alternative viewing <span data-icon="down"></span>
+      </button>
+    </div>
+    <section id="externalViewing" aria-labelledby="externalHeading" hidden>
+      <div>
+        <h3 id="externalHeading">VidSrc <span id="externalEpisode"></span></h3>
+        <p id="externalNotice">Opens vidsrc.sh in a new tab outside WATCH’s sandbox. Pop-ups and redirects are possible. Progress in that tab won’t sync back to WATCH.</p>
+      </div>
+      <a id="externalVidSrc" target="_blank" rel="noopener noreferrer" aria-describedby="externalNotice">
+        Open VidSrc <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>
+      </a>
+    </section>
   </dialog>
   <div role="status" id="toast"></div>
 </body>

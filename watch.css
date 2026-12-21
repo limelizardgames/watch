@@ -109,8 +109,21 @@ select,#episodes input{max-width:100%;background:#20242b;border:1px solid #fffff
 #episodes select:last-child{max-width:min(100%,340px);flex:1;min-width:125px}
 #episodes input{padding:7px;width:75px;margin-left:6px;border-radius:8px}
 .source{font-size:14px}
-#protection{padding:0 22px 18px;color:#b9bdc6;font-size:13px;line-height:1.45}
+#playerFooter,#externalViewing{display:flex;align-items:center;gap:12px 20px;padding:0 22px 14px}
+#protection{flex:1;color:#b9bdc6;font-size:13px;line-height:1.45}
 #protection svg{color:var(--green);width:17px}
+#alternative{color:var(--green);min-height:36px;font-size:14px;font-weight:700;gap:6px}
+#alternative svg{width:16px;height:16px}
+#alternative[aria-expanded=true] svg{transform:rotate(180deg)}
+#externalViewing{background:#ffffff06;border-top:1px solid #ffffff1f;padding-block:16px}
+#externalViewing>div{flex:1}
+#externalHeading{font-size:16px;margin-bottom:4px}
+#externalEpisode{font-size:14px;color:var(--dim)}
+#externalNotice{color:#c9cdd6;font-size:14px;line-height:1.45}
+#externalVidSrc{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800;color:#101407;background:var(--green);min-height:44px;padding:0 17px;border-radius:10px;text-decoration:none}
+#externalVidSrc svg{width:17px;height:17px}
+#externalVidSrc:hover{background:#d2ff8c}
+#externalVidSrc:focus-visible{outline:2px solid white;outline-offset:3px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#282d37;border-radius:10px;box-shadow:0 4px 20px #0006;padding:14px 20px;font-size:14px;z-index:5;text-align:center}
 #toast:empty{display:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -178,7 +191,8 @@ select,#episodes input{max-width:100%;background:#20242b;border:1px solid #fffff
  .filter{padding:8px 12px}
  .player-head,.controls{padding:15px 12px}
  .player-head h2{font-size:18px}
- #protection{padding:0 14px 15px}
+ #playerFooter,#externalViewing{padding-inline:14px;flex-direction:column;align-items:stretch;gap:8px}
+ #alternative{min-height:42px;background:#ffffff09;border-radius:9px}
  dialog{width:98vw}
  #episodes{gap:7px}
  #episodes select{padding:9px 6px}

@@ -14,7 +14,7 @@
     (document.querySelector('nav [aria-current]')||document.querySelector('.brand')).focus();
   };
   const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
-  const focusable='button:not(:disabled),input:not(:disabled),select:not(:disabled),iframe';
+  const focusable='button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href],iframe';
   document.addEventListener('keydown',event=>{
     if(!keys.includes(event.key) || event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented) return;
     const root=document.querySelector('dialog[open]')||document;

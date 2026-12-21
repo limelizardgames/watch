@@ -640,6 +640,35 @@ function episodeMenu() {
   episodes.innerHTML='<select id="season" aria-label="Season">'+options(seasons.map(num=>({num})),season,'Season')+'</select>'+
     '<select id="episode" aria-label="Episode">'+options(videos.filter(v=>v.season===season).map(v=>({num:v.episode,name:v.name})),episode,'Episode')+'</select>';
 }
+const alternative=$('#alternative'), externalPanel=$('#externalViewing'), externalLink=$('#externalVidSrc');
+function resetAlternative() {
+  alternative.hidden=externalPanel.hidden=true;
+  alternative.setAttribute('aria-expanded','false');
+  externalLink.removeAttribute('href');
+}
+function refreshExternalLink() {
+  if(!active || externalPanel.hidden) return;
+  const {title,season,episode}=active;
+  const url=Playback.urlFor(active,'vidsrc.sh',pointFor(title.id));
+  if(externalLink.href===url) return;
+  externalLink.href=url;
+  $('#externalEpisode').textContent=title.type==='series'?' · Season '+season+' · Episode '+episode:'';
+}
+alternative.onclick=()=>{
+  externalPanel.hidden=!externalPanel.hidden;
+  alternative.setAttribute('aria-expanded',String(!externalPanel.hidden));
+  if(!externalPanel.hidden) {
+    refreshExternalLink();
+    externalPanel.scrollIntoView({block:'nearest'});
+  }
+};
+// Let the browser follow the user's link. Stop the embed to avoid double audio.
+externalLink.onclick=()=>{
+  if(!active || !dialog.open) return;
+  remember();
+  flushProgress();
+  dialog.close();
+};
 function embed(restart=false) {
   if(!active) return;
   const {title,season,episode,tmdb}=active;
@@ -648,10 +677,12 @@ function embed(restart=false) {
   active.finished=false;
   if(restart===true && Playback.sameEpisode(pointFor(title.id),season,episode)) changeProgress(title.id,null,true);
   const point=pointFor(title.id);
+  alternative.hidden=false;
+  refreshExternalLink();
   $('#fromStart').hidden=!Playback.sameEpisode(point,season,episode)||!point.seconds;
   nextControl();
   screenBox.replaceChildren();
-  $('#message').textContent=vid?'Pop-ups and redirects blocked. VidSrc may refuse protected playback. Try CineSrc if that happens.':'Player pop-ups and page redirects blocked. Ads may still appear inside the video frame.';
+  $('#message').textContent=vid?'VidSrc may block embedded playback. Use Alternative viewing to open it in a new tab.':'Embedded player pop-ups and page redirects are blocked. In-player ads may appear.';
   if(!vid && !tmdb) {
     screenBox.innerHTML='<div class="failure">No matching CineSrc ID. Try VidSrc or reload the player.</div>';
     return;
@@ -674,6 +705,7 @@ async function play(id,restart=false) {
   $('#keep').dataset.save=id;
   refreshButtons();
   $('#message').textContent='Looking up player details…';
+  resetAlternative();
   provider.disabled=true;
   screenBox.replaceChildren();
   episodes.replaceChildren();
@@ -748,6 +780,7 @@ $('#nextEpisode').onclick=()=>{
 $('#fromStart').onclick=()=>embed(true);
 dialog.onclose=()=>{
   if(dialog.open) return;
+  resetAlternative();
   flushProgress();
   active=null;
   screenBox.replaceChildren();
@@ -781,6 +814,7 @@ window.addEventListener('message',event=>{
     $('#fromStart').hidden=false;
     changeProgress(title.id,{...title,season,episode,...update,provider:provider.value},immediate);
   }
+  refreshExternalLink();
 });
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button');
